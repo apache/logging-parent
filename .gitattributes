@@ -19,6 +19,8 @@
 *.yaml text eol=lf
 *.yml  text eol=lf
 
-# Maven Wrapper scripts: `mvnw.cmd` must keep CRLF for `cmd.exe`
+# Maven Wrapper scripts: `mvnw.cmd` must keep CRLF for `cmd.exe`.
+# It is stored as-is (with CRLF line endings), since Dependabot does not apply `.gitattributes`
+# and line ending normalization would make the working tree differ from the repository content.
 /mvnw     text eol=lf
-/mvnw.cmd text eol=crlf
+/mvnw.cmd binary
