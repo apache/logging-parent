@@ -299,37 +299,97 @@ workflow using the appropriate version number and URL of the <em>Staging Reposit
 </div>
 </div>
 <div class="sect1">
-<h2 id="vote-release"><a class="anchor" href="#vote-release"></a>Vote the release</h2>
+<h2 id="vote-release"><a class="anchor" href="#vote-release"></a>Vote the release (ATR)</h2>
 <div class="sectionbody">
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p>Send the vote email uploaded to the <a href="https://dist.apache.org/repos/dist/dev/logging/logging-parent/7.8.0">dist.apache.org/repos/dist/<strong>dev</strong>/logging/logging-parent/7.8.0</a> Subversion repository</p>
-<div class="admonitionblock warning">
+<div class="admonitionblock note">
 <table>
 <tr>
 <td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
+<i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
 <div class="paragraph">
-<p>Make sure your email is sent in plain text, that is, <a href="https://infra.apache.org/contrib-email-tips#nohtml">no HTML</a>!
-If you are using GMail, enable the <em>"Plain text mode"</em> while composing your message.</p>
+<p>We are currently experimenting with releasing projects through <a href="https://releases.apache.org">Apache Trusted Releases</a> (ATR).
+See <a href="https://releases.apache.org/docs/">its documentation</a>, in particular <a href="https://releases.apache.org/docs/moving-to-atr">Moving to ATR</a>.</p>
 </div>
 </td>
 </tr>
 </table>
 </div>
-</li>
+<details>
+<summary class="title">One-time ATR project settings</summary>
+<div class="content">
+<div class="paragraph">
+<p>Before the first release of a project through ATR, check the following settings on its ATR project page:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Default publish location (<em>Release settings</em>, <em>Finish</em> tab)</dt>
+<dd>
+<p>Set it to <code>logging-parent/{{VERSION}}</code>, so that the release is published to <code>dist/release/logging/logging-parent/7.8.0</code>.
+Don&#8217;t use <code>{{PROJECT_KEY}}</code>: it differs from the project ID (e.g., the key of Log4j is <code>logging-log4j</code>).
+ATR does not follow files that are moved after publication, so this must be set before the first release.</p>
+</dd>
+<dt class="hdlist1">Cycle match (<em>Project</em>, <em>Version scheme</em>)</dt>
+<dd>
+<p>If the project maintains more than one release line (e.g., Log4j <code>2.25.x</code> and <code>2.26.x</code>), set a cycle match such as <code>(\d+\.\d+)\..*</code>.
+Only then enable <em>Allow auto-archive</em> on the <em>Finish</em> tab, otherwise a release of one line can archive the latest release of another line.</p>
+</dd>
+<dt class="hdlist1">Third-party distribution (<em>Release settings</em>)</dt>
+<dd>
+<p>List the Maven Central artifacts of the project, so that ATR can check that they are published.
+ATR does not announce a release until it finds them on Maven Central, or you mark them as ignored.</p>
+</dd>
+</dl>
+</div>
+</div>
+</details>
+<div class="olist arabic">
+<ol class="arabic">
 <li>
-<p>Once the consensus is reached within the set time frame, respond to the first post in the thread as follows:</p>
+<p>Download the staged distribution from <code>dist/dev</code>:</p>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-none hljs">Adding my +1.
-
-With that, the release passes with 3 binding +1 votes from &lt;PMC-member-1&gt;, ..., &lt;PMC-member-N&gt;, and me. I will continue the release process.</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">svn co https://dist.apache.org/repos/dist/dev/logging/logging-parent/7.8.0</code></pre>
 </div>
 </div>
+</li>
+<li>
+<p>Log into <a href="https://releases.apache.org">ATR</a> and create a new release:</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Enter the release commit ID, which you can find in the <code>*-email-vote.txt</code> file</p>
+</li>
+<li>
+<p>Upload only the distribution files (<code>apache-logging-parent-7.8.0-{bin,src}.zip{,.asc,.sha512}</code>).
+Do <strong>not</strong> upload the <code>*-email-vote.txt</code> and <code>*-email-announce.txt</code> files: ATR publishes every file of the candidate to <code>dist/release</code>.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>Look at the results of the ATR checks, but treat them as advisory only.
+Failed checks usually reflect limitations of ATR, or differences between the release model ATR assumes and ours.
+They do <strong>not</strong> mean that our release is wrong: our release process has been verified for much longer than ATR has existed.
+Since ATR is in beta, no check is a blocker, and we should be able to release through ATR <strong>without</strong> changing our release process.</p>
+</li>
+<li>
+<p>Start the vote in ATR:</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Use the body of <code>apache-logging-parent-7.8.0-email-vote.txt</code> as the vote email.</p>
+</li>
+<li>
+<p>Select <em>Automatically publish to SVN distribution area when this vote resolves</em>.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>Once the voting period is over and enough votes have been cast, resolve the vote in ATR.
+ATR tallies the votes from the thread: check its tally against the thread before resolving.</p>
 </li>
 </ol>
 </div>
@@ -339,7 +399,7 @@ With that, the release passes with 3 binding +1 votes from &lt;PMC-member-1&gt;,
 <h2 id="publish-release"><a class="anchor" href="#publish-release"></a>Publish the release</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="publish-release-git"><a class="anchor" href="#publish-release-git"></a>In the git repository</h3>
+<h3 id="tag-release"><a class="anchor" href="#tag-release"></a>Tag the release</h3>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
@@ -354,7 +414,10 @@ With that, the release passes with 3 binding +1 votes from &lt;PMC-member-1&gt;,
 <p>Tag the release (e.g., <code>rel/7.8.0</code>) and push it</p>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">git tag -a rel/7.8.0 &lt;COMMIT-ID&gt; -m 7.8.0     <i class="conum" data-value="1"></i><b>(1)</b>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">KEY_ID=&lt;KEY-ID&gt;          <i class="conum" data-value="1"></i><b>(1)</b>
+COMMIT_ID=&lt;COMMIT-ID&gt;    <i class="conum" data-value="2"></i><b>(2)</b>
+git -c gpg.format=openpgp -c user.signingKey="$KEY_ID" \
+  tag -s rel/7.8.0 "$COMMIT_ID" -m 7.8.0
 git push origin rel/7.8.0</code></pre>
 </div>
 </div>
@@ -362,6 +425,11 @@ git push origin rel/7.8.0</code></pre>
 <table>
 <tr>
 <td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Use the ID of an OpenPGP key that is registered in ATR and listed in the <a href="https://downloads.apache.org/logging/KEYS"><code>KEYS</code> file</a>.
+The <code>-c</code> options override any SSH or X.509 signing configured in your git settings.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
 <td>You can find the <code>COMMIT-ID</code> in the generated vote email.</td>
 </tr>
 </table>
@@ -381,6 +449,13 @@ git push origin rel/7.8.0</code></pre>
 </table>
 </div>
 </li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="merge-release-branch"><a class="anchor" href="#merge-release-branch"></a>Merge the release into <code>main</code></h3>
+<div class="olist arabic">
+<ol class="arabic">
 <li>
 <p>Merge the <code>rel/7.8.0</code> tag (<strong>not</strong> the <code>release/7.8.0</code> branch!) to <code>main</code></p>
 <div class="listingblock">
@@ -410,95 +485,23 @@ git push --delete origin release/7.8.0</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="publish-release-asf"><a class="anchor" href="#publish-release-asf"></a>In the ASF infrastructure</h3>
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p><em>Release</em> the repository in <a href="https://repository.apache.org">repository.apache.org</a></p>
-</li>
-<li>
-<p>In <a href="https://dist.apache.org/repos/dist/release/logging/logging-parent">dist.apache.org/repos/dist</a> Subversion repository,</p>
-<div class="olist loweralpha">
-<ol class="loweralpha" type="a">
-<li>
-<p>create the <code><strong>release</strong>/logging/logging-parent/7.8.0</code> folder, and copy the signed sources and their checksum from <code><strong>dev</strong>/logging/logging-parent/7.8.0</code> to there</p>
-</li>
-<li>
-<p>delete the folder from an earlier release in <code><strong>release</strong>/logging/logging-parent</code></p>
-</li>
-<li>
-<p>commit your changes in <code><strong>release</strong>/logging/logging-parent</code></p>
-</li>
-<li>
-<p>delete the <code><strong>dev</strong>/logging/logging-parent/7.8.0</code> folder (stash the generated announcement email somewhere, you will need it later on)</p>
-</li>
-<li>
-<p>commit changes your changes in <code><strong>dev</strong>/logging/logging-parent</code></p>
-</li>
-</ol>
-</div>
-<div class="openblock">
-<div class="content">
+<h3 id="publish-release-website"><a class="anchor" href="#publish-release-website"></a>Publish the website</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
 <div class="paragraph">
-<p>These steps can be summarized as follows in shell:</p>
+<p>If you are publishing a long-term support (LTS) release, that is, a release of an older line of the same major version (e.g., <code>2.25.x</code> for Log4j), do <strong>not</strong> merge the <code>rel/7.8.0</code> tag to <code>main-site-pro</code>:
+the website must keep documenting the latest release line.
+Instead, copy the release notes (i.e., the <code>src/changelog/7.8.0</code> folder) to the website of the latest release line, and update its download and lifecycle pages to the new LTS version.</p>
 </div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># Clone repositories (unless you already have them!)
-svn co https://dist.apache.org/repos/dist/dev/logging logging-dist-dev
-svn co https://dist.apache.org/repos/dist/release/logging logging-dist-rel
-
-# Update `release` folder
-cd logging-dist-rel
-mkdir -p logging-parent/7.8.0
-cp ../logging-dist-dev/logging-parent/7.8.0/*-{bin,src}.* logging-parent/7.8.0/
-svn add logging-parent/7.8.0
-svn commit -m 'Add `logging-parent` version `7.8.0` distribution'
-
-# Update `dev` folder
-cd ../logging-dist-dev
-cp logging-parent/7.8.0/*-email-announce.txt /tmp
-svn rm logging-parent/7.8.0
-svn commit -m 'Remove `logging-parent` version `7.8.0` files released'</code></pre>
+</td>
+</tr>
+</table>
 </div>
-</div>
-</div>
-</div>
-</li>
-<li>
-<p>Report the release at <a href="https://reporter.apache.org/addrelease.html?logging">reporter.apache.org</a></p>
-</li>
-</ol>
-</div>
-</div>
-<div class="sect2">
-<h3 id="publish-release-github"><a class="anchor" href="#publish-release-github"></a>In GitHub</h3>
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p><a href="https://github.com/apache/logging-parent/releases/new">Create a new release in GitHub</a>:</p>
-<div class="ulist">
-<ul>
-<li>
-<p>Use the <code>rel/7.8.0</code> tag</p>
-</li>
-<li>
-<p>Copy release notes from the generated emails</p>
-</li>
-</ul>
-</div>
-</li>
-<li>
-<p>Close the associated <a href="https://github.com/apache/logging-parent/milestones">milestone</a></p>
-</li>
-</ol>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="publish-release-website"><a class="anchor" href="#publish-release-website"></a>Publish the release website</h2>
-<div class="sectionbody">
 <div class="olist arabic">
 <ol class="arabic">
 <li>
@@ -545,28 +548,80 @@ git push -u origin main-site-pro</code></pre>
 </ol>
 </div>
 </div>
+<div class="sect2">
+<h3 id="publish-release-rao"><a class="anchor" href="#publish-release-rao"></a>Publish to Maven Central</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><em>Release</em> the staging repository in <a href="https://repository.apache.org">repository.apache.org</a></p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="publish-release-github"><a class="anchor" href="#publish-release-github"></a>Create the GitHub release</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><a href="https://github.com/apache/logging-parent/releases/new">Create a new release in GitHub</a>:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Use the <code>rel/7.8.0</code> tag</p>
+</li>
+<li>
+<p>Copy release notes from the generated emails</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Close the associated <a href="https://github.com/apache/logging-parent/milestones">milestone</a></p>
+</li>
+</ol>
+</div>
+</div>
+</div>
 </div>
 <div class="sect1">
-<h2 id="announce-release"><a class="anchor" href="#announce-release"></a>Announce the release</h2>
+<h2 id="announce-release"><a class="anchor" href="#announce-release"></a>Announce the release (ATR)</h2>
 <div class="sectionbody">
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Send the announcement email uploaded to the <a href="https://dist.apache.org/repos/dist/dev/logging/logging-parent/7.8.0">dist.apache.org/repos/dist/<strong>dev</strong>/logging/logging-parent/7.8.0</a> Subversion repository</p>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>Make sure your email is sent in plain text, that is, <a href="https://infra.apache.org/contrib-email-tips#nohtml">no HTML</a>!
-If you are using GMail, enable the <em>"Plain text mode"</em> while composing your message.</p>
+<p>On the ATR finish page, check that:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>the download page links to the new release,</p>
+</li>
+<li>
+<p>the artifacts are published in the distribution area,</p>
+</li>
+<li>
+<p>the artifacts are published to Maven Central.</p>
+</li>
+</ul>
 </div>
-</td>
-</tr>
-</table>
+</li>
+<li>
+<p>Announce the release from its ATR finish page, using the body of <code>apache-logging-parent-7.8.0-email-announce.txt</code> as the announcement.</p>
+<div class="paragraph">
+<p>ATR sends the announcement only after the files have reached the download servers.
+Until then, you can use <em>Announce when ready</em> to queue it, except for expedited security releases.</p>
+</div>
+</li>
+<li>
+<p>Archive the previous release of the same release line:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>if auto-archive is configured (see <a href="#vote-release">Vote the release (ATR)</a>), keep <em>Auto archive prior release</em> selected in the announcement form and check the version it shows,</p>
+</li>
+<li>
+<p>otherwise, archive the previous release from its ATR release page.</p>
+</li>
+</ul>
 </div>
 </li>
 </ol>
