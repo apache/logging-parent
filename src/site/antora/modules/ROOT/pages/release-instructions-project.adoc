@@ -108,30 +108,62 @@ https://github.com/apache/logging-log4j-samples/actions/workflows/integration-te
 workflow using the appropriate version number and URL of the _Staging Repository_ as parameters.
 
 [#vote-release]
-== Vote the release
+== Vote the release (ATR)
 
-. Send the vote email uploaded to the https://dist.apache.org/repos/dist/dev/logging/{project-id}/7.8.0[dist.apache.org/repos/dist/**dev**/logging/{project-id}/7.8.0] Subversion repository
-+
-[WARNING]
+[NOTE]
 ====
-Make sure your email is sent in plain text, that is, https://infra.apache.org/contrib-email-tips#nohtml[no HTML]!
-If you are using GMail, enable the _"Plain text mode"_ while composing your message.
+We are currently experimenting with releasing projects through https://releases.apache.org[Apache Trusted Releases] (ATR).
+See https://releases.apache.org/docs/[its documentation], in particular https://releases.apache.org/docs/moving-to-atr[Moving to ATR].
 ====
 
-. Once the consensus is reached within the set time frame, respond to the first post in the thread as follows:
-+
-[source]
-----
-Adding my +1.
+.One-time ATR project settings
+[%collapsible]
+====
+Before the first release of a project through ATR, check the following settings on its ATR project page:
 
-With that, the release passes with 3 binding +1 votes from <PMC-member-1>, ..., <PMC-member-N>, and me. I will continue the release process.
+Default publish location (_Release settings_, _Finish_ tab)::
+Set it to `{project-id}/+{{VERSION}}+`, so that the release is published to `dist/release/logging/{project-id}/7.8.0`.
+Don't use `+{{PROJECT_KEY}}+`: it differs from the project ID (e.g., the key of Log4j is `logging-log4j`).
+ATR does not follow files that are moved after publication, so this must be set before the first release.
+
+Cycle match (_Project_, _Version scheme_)::
+If the project maintains more than one release line (e.g., Log4j `2.25.x` and `2.26.x`), set a cycle match such as `++(\d+\.\d+)\..*++`.
+Only then enable _Allow auto-archive_ on the _Finish_ tab, otherwise a release of one line can archive the latest release of another line.
+
+Third-party distribution (_Release settings_)::
+List the Maven Central artifacts of the project, so that ATR can check that they are published.
+ATR does not announce a release until it finds them on Maven Central, or you mark them as ignored.
+====
+
+. Download the staged distribution from `dist/dev`:
++
+[source,bash,subs="+attributes"]
 ----
+svn co https://dist.apache.org/repos/dist/dev/logging/{project-id}/7.8.0
+----
+
+. Log into https://releases.apache.org[ATR] and create a new release:
+.. Enter the release commit ID, which you can find in the `++*-email-vote.txt++` file
+.. Upload only the distribution files (`apache-{project-id}-7.8.0-{bin,src}.zip{,.asc,.sha512}`).
+Do **not** upload the `++*-email-vote.txt++` and `++*-email-announce.txt++` files: ATR publishes every file of the candidate to `dist/release`.
+
+. Look at the results of the ATR checks, but treat them as advisory only.
+Failed checks usually reflect limitations of ATR, or differences between the release model ATR assumes and ours.
+They do **not** mean that our release is wrong: our release process has been verified for much longer than ATR has existed.
+Since ATR is in beta, no check is a blocker, and we should be able to release through ATR **without** changing our release process.
+
+. Start the vote in ATR:
+.. Use the body of `apache-{project-id}-7.8.0-email-vote.txt` as the vote email.
+.. Select _Automatically publish to SVN distribution area when this vote resolves_.
+
+. Once the voting period is over and enough votes have been cast, resolve the vote in ATR.
+ATR tallies the votes from the thread: check its tally against the thread before resolving.
 
 [#publish-release]
 == Publish the release
 
-[#publish-release-git]
-=== In the git repository
+[#tag-release]
+=== Tag the release
 
 . Pull the most recent changes and tags
 +
@@ -143,17 +175,26 @@ git fetch -p
 +
 [source,bash]
 ----
-git tag -a rel/7.8.0 <COMMIT-ID> -m 7.8.0     # <1>
+KEY_ID=<KEY-ID>          # <1>
+COMMIT_ID=<COMMIT-ID>    # <2>
+git -c gpg.format=openpgp -c user.signingKey="$KEY_ID" \
+  tag -s rel/7.8.0 "$COMMIT_ID" -m 7.8.0
 git push origin rel/7.8.0
 ----
 +
-<1> You can find the `COMMIT-ID` in the generated vote email.
+<1> Use the ID of an OpenPGP key that is registered in ATR and listed in the https://downloads.apache.org/logging/KEYS[`KEYS` file].
+The `-c` options override any SSH or X.509 signing configured in your git settings.
+<2> You can find the `COMMIT-ID` in the generated vote email.
 
 +
 [IMPORTANT]
 ====
 The ASF infrastructure treats ``rel/``-prefixed git tags special and ensures they are immutable for provenance reasons.
 ====
+
+[#merge-release-branch]
+=== Merge the release into `main`
+
 . Merge the `rel/7.8.0` tag (**not** the `release/7.8.0` branch!) to `main`
 +
 [source,bash]
@@ -172,53 +213,15 @@ git branch -D release/7.8.0
 git push --delete origin release/7.8.0
 ----
 
-[#publish-release-asf]
-=== In the ASF infrastructure
-
-. _Release_ the repository in https://repository.apache.org[repository.apache.org]
-. In https://dist.apache.org/repos/dist/release/logging/{project-id}[dist.apache.org/repos/dist] Subversion repository,
-.. create the `*release*/logging/{project-id}/7.8.0` folder, and copy the signed sources and their checksum from `*dev*/logging/{project-id}/7.8.0` to there
-.. delete the folder from an earlier release in `*release*/logging/{project-id}`
-.. commit your changes in `*release*/logging/{project-id}`
-.. delete the `*dev*/logging/{project-id}/7.8.0` folder (stash the generated announcement email somewhere, you will need it later on)
-.. commit changes your changes in `*dev*/logging/{project-id}`
-
-+
---
-These steps can be summarized as follows in shell:
-
-[source,bash,subs="+attributes"]
-----
-# Clone repositories (unless you already have them!)
-svn co https://dist.apache.org/repos/dist/dev/logging logging-dist-dev
-svn co https://dist.apache.org/repos/dist/release/logging logging-dist-rel
-
-# Update `release` folder
-cd logging-dist-rel
-mkdir -p {project-id}/7.8.0
-cp ../logging-dist-dev/{project-id}/7.8.0/*-{bin,src}.* {project-id}/7.8.0/
-svn add {project-id}/7.8.0
-svn commit -m 'Add `{project-id}` version `7.8.0` distribution'
-
-# Update `dev` folder
-cd ../logging-dist-dev
-cp {project-id}/7.8.0/*-email-announce.txt /tmp
-svn rm {project-id}/7.8.0
-svn commit -m 'Remove `{project-id}` version `7.8.0` files released'
-----
---
-. Report the release at https://reporter.apache.org/addrelease.html?logging[reporter.apache.org]
-
-[#publish-release-github]
-=== In GitHub
-
-. {project-github-url}/releases/new[Create a new release in GitHub]:
-** Use the `rel/7.8.0` tag
-** Copy release notes from the generated emails
-. Close the associated {project-github-url}/milestones[milestone]
-
 [#publish-release-website]
-== Publish the release website
+=== Publish the website
+
+[NOTE]
+====
+If you are publishing a long-term support (LTS) release, that is, a release of an older line of the same major version (e.g., `2.25.x` for Log4j), do **not** merge the `rel/7.8.0` tag to `main-site-pro`:
+the website must keep documenting the latest release line.
+Instead, copy the release notes (i.e., the `src/changelog/7.8.0` folder) to the website of the latest release line, and update its download and lifecycle pages to the new LTS version.
+====
 
 . Merge the `rel/7.8.0` tag (**not** the `release/7.8.0` branch!) to `main-site-pro` and push it
 +
@@ -252,13 +255,30 @@ git push -u origin main-site-pro
 git push --delete origin release/7.8.0-site-stg-out
 ----
 
-[#announce-release]
-== Announce the release
+[#publish-release-rao]
+=== Publish to Maven Central
 
-1. Send the announcement email uploaded to the https://dist.apache.org/repos/dist/dev/logging/{project-id}/7.8.0[dist.apache.org/repos/dist/**dev**/logging/{project-id}/7.8.0] Subversion repository
+. _Release_ the staging repository in https://repository.apache.org[repository.apache.org]
+
+[#publish-release-github]
+=== Create the GitHub release
+
+. {project-github-url}/releases/new[Create a new release in GitHub]:
+** Use the `rel/7.8.0` tag
+** Copy release notes from the generated emails
+. Close the associated {project-github-url}/milestones[milestone]
+
+[#announce-release]
+== Announce the release (ATR)
+
+. On the ATR finish page, check that:
+** the download page links to the new release,
+** the artifacts are published in the distribution area,
+** the artifacts are published to Maven Central.
+. Announce the release from its ATR finish page, using the body of `apache-{project-id}-7.8.0-email-announce.txt` as the announcement.
 +
-[WARNING]
-====
-Make sure your email is sent in plain text, that is, https://infra.apache.org/contrib-email-tips#nohtml[no HTML]!
-If you are using GMail, enable the _"Plain text mode"_ while composing your message.
-====
+ATR sends the announcement only after the files have reached the download servers.
+Until then, you can use _Announce when ready_ to queue it, except for expedited security releases.
+. Archive the previous release of the same release line:
+** if auto-archive is configured (see <<vote-release>>), keep _Auto archive prior release_ selected in the announcement form and check the version it shows,
+** otherwise, archive the previous release from its ATR release page.
