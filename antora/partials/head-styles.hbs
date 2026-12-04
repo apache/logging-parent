@@ -19,6 +19,11 @@ Optional `site.keys` of the playbook:
   favicon:                  path of the favicon, relative to the site root (e.g. `_images/favicon.ico`)
   navbar_background:        background color of the top navigation bar
   navbar_hover_background:  background color of the hovered top navigation bar items
+
+Environment variables, which take precedence over the `site.keys` above
+(`logging-parent` sets them from the `site-navbar-background` and `site-navbar-hover-background` Maven properties):
+  SITE_NAVBAR_BACKGROUND:        overrides `navbar_background`
+  SITE_NAVBAR_HOVER_BACKGROUND:  overrides `navbar_hover_background`
 --}}
 <link rel="stylesheet" href="{{{uiRootPath}}}/css/site.css">
 {{#if site.keys.favicon}}
@@ -59,14 +64,14 @@ Optional `site.keys` of the playbook:
   .active { color: #28A745; }
   .eom { color: #FFC107; }
   .eol { color: #DC3545; }
-  {{#if site.keys.navbarBackground}}
+  {{#if (or env.SITE_NAVBAR_BACKGROUND site.keys.navbarBackground)}}
   /* Top navigation bar colors */
   @media screen {
-    .navbar { background: {{{site.keys.navbarBackground}}}; }
-    {{#if site.keys.navbarHoverBackground}}
+    .navbar { background: {{{or env.SITE_NAVBAR_BACKGROUND site.keys.navbarBackground}}}; }
+    {{#if (or env.SITE_NAVBAR_HOVER_BACKGROUND site.keys.navbarHoverBackground)}}
     .navbar-end .navbar-item.has-dropdown:hover .navbar-link,
     .navbar-end .navbar-link:hover,
-    .navbar-end > a.navbar-item:hover { background: {{{site.keys.navbarHoverBackground}}}; }
+    .navbar-end > a.navbar-item:hover { background: {{{or env.SITE_NAVBAR_HOVER_BACKGROUND site.keys.navbarHoverBackground}}}; }
     {{/if}}
   }
   {{/if}}
