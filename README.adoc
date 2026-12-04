@@ -17,3 +17,7 @@ limitations under the License.
 
 GitHub Actions materials **internally** used in Maven-based projects of https://logging.apache.org[the Apache Logging Services] projects.
 See https://logging.apache.org/logging-parent[the project website] for further information.
+
+The `antora/partials` directory contains https://docs.antora.org/antora/latest/playbook/ui-supplemental-files/[supplemental UI partials] shared by the Antora websites of these projects.
+Since this branch is installed as the `@org.apache.logging/logging-parent` NPM package, playbooks can reference them as `./node_modules/@org.apache.logging/logging-parent/antora/partials/<name>.hbs`.
+Each partial documents the optional `site.keys` it uses to customize the output for a particular project.
