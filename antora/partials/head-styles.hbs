@@ -1,0 +1,73 @@
+{{!--
+Licensed to the Apache Software Foundation (ASF) under one or more
+contributor license agreements. See the NOTICE file distributed with
+this work for additional information regarding copyright ownership.
+The ASF licenses this file to You under the Apache License, Version 2.0
+(the "License"); you may not use this file except in compliance with
+the License. You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+--}}
+{{!--
+Optional `site.keys` of the playbook:
+  favicon:                  path of the favicon, relative to the site root (e.g. `_images/favicon.ico`)
+  navbar_background:        background color of the top navigation bar
+  navbar_hover_background:  background color of the hovered top navigation bar items
+--}}
+<link rel="stylesheet" href="{{{uiRootPath}}}/css/site.css">
+{{#if site.keys.favicon}}
+<link rel="icon" href="{{{siteRootPath}}}/{{{site.keys.favicon}}}">
+{{/if}}
+<!-- `@asciidoctor/tabs` extension styles -->
+<link rel="stylesheet" href="{{{uiRootPath}}}/css/vendor/tabs.css">
+<style>
+  /* Swap colors of `IMPORTANT` and `WARNING` blocks */
+  .doc .admonitionblock.important .icon { background-color: #f70; }
+  .doc .admonitionblock.warning .icon { background-color: #e40046; }
+  /* Default `h4`, `h5`, and `h6` are smaller than the normal text, fix header font sizing: */
+  .doc h1 { font-size: 1.9rem; }
+  .doc h2 { font-size: 1.7rem; }
+  .doc h3 { font-size: 1.5rem; font-weight: 400; }
+  .doc h4 { font-size: 1.3rem; font-weight: 500; }
+  .doc h5 { font-size: 1.1rem; font-weight: 500; text-decoration: underline; }
+  .doc h6 { font-size: 0.9rem; font-weight: 500; text-decoration: underline; }
+  /* Default `code`, `pre`, and `.colist` (source code annotations) fonts are too big, adjust them: */
+  .doc .colist>table code, .doc p code, .doc thead code { font-size: 0.8em; }
+  .doc pre { font-size: 0.7rem; }
+  .doc .colist { font-size: 0.75rem; }
+  /* Make links more visible: */
+  .doc a { text-decoration: underline; }
+  .doc a code { text-decoration: underline; color: #1565c0; }
+  /* Tab header fonts aren't rendered good, adjusting the font weight: */
+  .tablist > ul li { font-weight: 500; }
+  /* `page-toclevels` greater than 4 are not supported by Antora UI, patching it: */
+  .toc .toc-menu li[data-level="4"] a {
+    padding-left: 2.75rem;
+  }
+  /* Replace the default highlight.js color for strings from red (unnecessarily signaling something negative) to green: */
+  .hljs-string {
+    color: #0f8532;
+  }
+  /* Colors for maintenance policies */
+  .development { color: #8A4FFF; }
+  .active { color: #28A745; }
+  .eom { color: #FFC107; }
+  .eol { color: #DC3545; }
+  {{#if site.keys.navbarBackground}}
+  /* Top navigation bar colors */
+  @media screen {
+    .navbar { background: {{{site.keys.navbarBackground}}}; }
+    {{#if site.keys.navbarHoverBackground}}
+    .navbar-end .navbar-item.has-dropdown:hover .navbar-link,
+    .navbar-end .navbar-link:hover,
+    .navbar-end > a.navbar-item:hover { background: {{{site.keys.navbarHoverBackground}}}; }
+    {{/if}}
+  }
+  {{/if}}
+</style>
