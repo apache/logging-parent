@@ -443,4 +443,5 @@ Requires the `attachmentFilepathPattern` and `attachmentCount` properties and a 
 `./mvnw -Pdeploy`::
 Signs the artifacts and deploys them to the Apache Nexus staging repository via the `nexus-staging-maven-plugin` (skipping tests, SpotBugs, and Spotless).
 On Maven 4, Nexus receives the consumer POM at the main POM coordinates.
-For signed builds, Nexus also receives the signature of that POM.
+Nexus receives the build POM with the `build` classifier.
+For signed builds, Nexus also receives the matching signature for each POM.

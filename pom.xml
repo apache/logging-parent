@@ -1327,7 +1327,8 @@
             </configuration>
           </plugin>
 
-          <!-- Maven 4's native deploy goal treats the consumer POM as the main POM. Nexus Staging uses project.file. -->
+          <!-- Nexus Staging bypasses Maven 4's deployment remapping.
+               Give it the same POM artifacts that native Maven 4 deployment publishes. -->
           <plugin>
             <groupId>org.codehaus.gmavenplus</groupId>
             <artifactId>gmavenplus-plugin</artifactId>
@@ -1342,12 +1343,15 @@
                   <includeClasspath>PLUGIN_ONLY</includeClasspath>
                   <scripts>
                     <script><![CDATA[
+                        import org.apache.maven.artifact.handler.DefaultArtifactHandler
+                        import org.apache.maven.project.artifact.AttachedArtifact
+
                         if (Boolean.parseBoolean(session.userProperties.getProperty('maven.deploy.skip',
                                 project.properties.getProperty('maven.deploy.skip')))) {
                             return
                         }
 
-                        def artifacts = project.attachedArtifacts
+                        def artifacts = new ArrayList(project.attachedArtifacts)
                         def consumerPom = artifacts.find { it.type == 'pom' && it.classifier == 'consumer' }
                         if (consumerPom == null) {
                             if (project.model.modelVersion == '4.1.0') {
@@ -1362,12 +1366,25 @@
                             throw new IllegalStateException('Incomplete POM signatures for ' + project.id)
                         }
 
-                        project.setContextValue('logging.nexus-staging.build-pom', [pom: project.file, signature: signature,
-                                signatureFile: signature?.file])
-                        project.setPomFile(consumerPom.file)
-                        if (signature != null) {
-                            signature.file = consumerSignature.file
+                        def consumerPomFile = consumerPom.file
+                        def remap = { type, classifier, file ->
+                            def attachment = new AttachedArtifact(project.artifact, type, classifier,
+                                    new DefaultArtifactHandler(type))
+                            attachment.file = file
+                            attachment.resolved = true
+                            attachment
                         }
+                        def staged = artifacts.findAll { it != consumerPom && it != consumerSignature && it != signature }
+                        staged.add(remap('pom', 'build', project.file))
+                        if (signature != null) {
+                            staged.add(remap('pom.asc', 'build', signature.file))
+                            staged.add(remap('pom.asc', '', consumerSignature.file))
+                        }
+
+                        project.setContextValue('logging.nexus-staging.original', [pom: project.file, artifacts: artifacts])
+                        // The legacy MavenProject exposes its attachment list as read-only.
+                        project.setAttachedArtifacts(staged)
+                        project.setPomFile(consumerPomFile)
                     ]]></script>
                   </scripts>
                 </configuration>
@@ -1382,13 +1399,11 @@
                   <includeClasspath>PLUGIN_ONLY</includeClasspath>
                   <scripts>
                     <script><![CDATA[
-                        def original = project.getContextValue('logging.nexus-staging.build-pom')
+                        def original = project.getContextValue('logging.nexus-staging.original')
                         if (original != null) {
                             project.setPomFile(original.pom)
-                            if (original.signature != null) {
-                                original.signature.file = original.signatureFile
-                            }
-                            project.setContextValue('logging.nexus-staging.build-pom', null)
+                            project.setAttachedArtifacts(original.artifacts)
+                            project.setContextValue('logging.nexus-staging.original', null)
                         }
                     ]]></script>
                   </scripts>
