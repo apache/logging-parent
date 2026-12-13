@@ -1327,6 +1327,76 @@
             </configuration>
           </plugin>
 
+          <!-- Maven 4's native deploy goal treats the consumer POM as the main POM. Nexus Staging uses project.file. -->
+          <plugin>
+            <groupId>org.codehaus.gmavenplus</groupId>
+            <artifactId>gmavenplus-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>select-consumer-pom-for-nexus-staging</id>
+                <goals>
+                  <goal>execute</goal>
+                </goals>
+                <phase>before:deploy</phase>
+                <configuration>
+                  <includeClasspath>PLUGIN_ONLY</includeClasspath>
+                  <scripts>
+                    <script><![CDATA[
+                        if (Boolean.parseBoolean(session.userProperties.getProperty('maven.deploy.skip',
+                                project.properties.getProperty('maven.deploy.skip')))) {
+                            return
+                        }
+
+                        def artifacts = project.attachedArtifacts
+                        def consumerPom = artifacts.find { it.type == 'pom' && it.classifier == 'consumer' }
+                        if (consumerPom == null) {
+                            if (project.model.modelVersion == '4.1.0') {
+                                throw new IllegalStateException('Missing consumer POM for ' + project.id)
+                            }
+                            return
+                        }
+
+                        def signature = artifacts.find { it.type == 'pom.asc' && !it.classifier }
+                        def consumerSignature = artifacts.find { it.type == 'pom.asc' && it.classifier == 'consumer' }
+                        if ((signature == null) != (consumerSignature == null)) {
+                            throw new IllegalStateException('Incomplete POM signatures for ' + project.id)
+                        }
+
+                        project.setContextValue('logging.nexus-staging.build-pom', [pom: project.file, signature: signature,
+                                signatureFile: signature?.file])
+                        project.setPomFile(consumerPom.file)
+                        if (signature != null) {
+                            signature.file = consumerSignature.file
+                        }
+                    ]]></script>
+                  </scripts>
+                </configuration>
+              </execution>
+              <execution>
+                <id>restore-build-pom-after-nexus-staging</id>
+                <goals>
+                  <goal>execute</goal>
+                </goals>
+                <phase>after:deploy</phase>
+                <configuration>
+                  <includeClasspath>PLUGIN_ONLY</includeClasspath>
+                  <scripts>
+                    <script><![CDATA[
+                        def original = project.getContextValue('logging.nexus-staging.build-pom')
+                        if (original != null) {
+                            project.setPomFile(original.pom)
+                            if (original.signature != null) {
+                                original.signature.file = original.signatureFile
+                            }
+                            project.setContextValue('logging.nexus-staging.build-pom', null)
+                        }
+                    ]]></script>
+                  </scripts>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+
           <!-- Using Sonatype plugin, since it reports the resultant Nexus URL -->
           <plugin>
             <groupId>org.sonatype.plugins</groupId>
