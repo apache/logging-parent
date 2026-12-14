@@ -32,6 +32,9 @@ This section explains how to publish a new release of projects extending from th
 ====
 Shared instructions hardcode the following constants:
 
+Release branch::
+`main`
+
 Project ID::
 `{project-id}`
 
@@ -60,6 +63,7 @@ git checkout -B release/7.8.0 origin/main
 ====
 If your project refers to its own version in the site sources, those need to be updated too.
 For instance, `site-project.version` needs to be updated for `logging-parent`.
+Log4j also has site-related version properties in `pom.xml` that need to be updated.
 ====
 .. Release the changelog:
 +
@@ -74,7 +78,7 @@ For instance, `site-project.version` needs to be updated for `logging-parent`.
 [source,bash]
 ----
 git add .
-git commit -S -a -m 'Prepare to release `7.8.0`'
+git commit -a -m 'Prepare to release `7.8.0`'
 git push -u origin release/7.8.0
 ----
 +
@@ -99,13 +103,7 @@ If not, commit the necessary fixes, push, and repeat.
 Once the release is staged, the Release Manager should:
 
 . Follow the xref:release-review-instructions.adoc[] to verify the integrity of the release.
-. Some projects have additional integration tests that need to run on the release candidate artifacts:
-
-`logging-log4j2`::
-+
-Run the
-https://github.com/apache/logging-log4j-samples/actions/workflows/integration-test.yaml[integration-test.yaml]
-workflow using the appropriate version number and URL of the _Staging Repository_ as parameters.
+For Log4j, CI runs integration tests automatically on branches with the `release/` prefix.
 
 [#vote-release]
 == Vote the release (ATR)
@@ -195,16 +193,22 @@ The ASF infrastructure treats ``rel/``-prefixed git tags special and ensures the
 [#merge-release-branch]
 === Merge the release into `main`
 
-. Merge the `rel/7.8.0` tag (**not** the `release/7.8.0` branch!) to `main`
+. Create a branch from `main`, and merge the `rel/7.8.0` tag (**not** the `release/7.8.0` branch!) onto it:
 +
 [source,bash]
 ----
-git checkout main
-git rebase origin/main    # Sync with the remote repository
-git merge rel/7.8.0       # Pull changes up to the newly created tag
+git checkout -B post-release/7.8.0 origin/main
+git merge rel/7.8.0                    # Pull changes up to the newly created tag
 ----
 . Set the revision property to the next development version (e.g., `7.9.0-SNAPSHOT`) in `pom.xml`
-. Commit changes and push the `main` branch
+. Commit changes and push the branch
++
+[source,bash]
+----
+git push -u origin post-release/7.8.0
+----
++
+. Open a pull request from `post-release/7.8.0` to `main`
 . Delete the local and remote copies of the `release/7.8.0` branch
 +
 [source,bash]
