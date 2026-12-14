@@ -126,33 +126,25 @@ include::example$analyze-dependabot.yaml[tag=analyze-dependabot,indent=0]
 
 Helps to process Dependabot pull requests by:
 
-* Generating changelog entries for the updated dependencies.
-* Enabling the "auto-merge" option for the pull request.
+* Generating changelog entries for the updated dependencies and committing them to the PR branch.
+* Enabling the “auto-merge” option on the pull request.
 
-The workflow needs the following privileged tokens:
+The workflow only needs the default `GITHUB_TOKEN` with `contents: write` and `pull-requests: write` permissions.
 
-`GITHUB_TOKEN`::
-The default GitHub token with `contents:write` and `pull-requests: write` permissions,
-used to enable auto-merge on pull requests.
-+
-This token is automatically provided by GitHub Actions, but needs to be configured in the `permissions` property.
-
-`RECURSIVE_TOKEN`::
-A GitHub token required to push generated changelog files as a new commit to the repository.
-The default `GITHUB_TOKEN` can **not** be used,
-as it will not trigger required check runs and will prevent the pull request from being merged.
-A Personal Access Token (PAT) with `contents:write` permission must be provided instead.
-+
-The token must be passed as a secret named `RECURSIVE_TOKEN`.
-
-This workflow is designed to be triggered by the `workflow_run` event,
-as soon as the <<analyze-dependabot>> workflow completes.
+This workflow is designed to be triggered by the `workflow_run` event, as soon as the <<analyze-dependabot>> workflow completes.
 
 [NOTE]
 ====
-When this workflow is triggered by `workflow_run`,
-GitHub Actions uses the "Actions" secret context instead of "Dependabot" secrets,
-even if the `github.actor` is `dependabot[bot]`.
+Pushes made with `GITHUB_TOKEN` do not automatically retrigger workflows (GitHub anti-recursion rule), so the changelog commit cannot re-run the required checks on its own.
+However,
+https://github.blog/changelog/2026-06-11-bot-created-pull-requests-can-run-workflows-if-approved/[since June 2026],
+the workflow runs are created in an approval-required state instead of being dropped, and a maintainer can start them manually.
+
+The expected flow for each Dependabot PR is:
+
+. The reusable workflow appends the changelog commit to the PR branch and enables “auto-merge”.
+. A maintainer reviews the change, approves the PR, and clicks *Approve workflows to run*.
+. The required-check workflows run against the new HEAD; once they pass, *Auto-merge* completes the merge without further manual action.
 ====
 
 .Snippet from an {examples-base-link}/process-dependabot.yaml[example `process-dependabot.yaml`] using this workflow
@@ -165,6 +157,9 @@ include::example$process-dependabot.yaml[tag=process-dependabot,indent=0]
 == {project-github-url}/blob/{project-gha-version}/.github/workflows/deploy-site-reusable.yaml[`deploy-site-reusable.yaml`]
 
 This workflow builds and deploys the website.
+
+If the `npm-dependencies-ref` input is provided, the NPM dependencies are downloaded from that branch or tag of {project-github-url}[`logging-parent`] (or of the repository given in `npm-dependencies-repository`).
+Otherwise the `package.json` committed in the repository is used.
 
 [#deploy-site-examples]
 === Examples

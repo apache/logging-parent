@@ -27,7 +27,7 @@
   <parent>
     <groupId>org.apache</groupId>
     <artifactId>apache</artifactId>
-    <version>37</version>
+    <version>40</version>
   </parent>
 
   <groupId>org.apache.logging</groupId>
@@ -43,7 +43,32 @@
 
   <inceptionYear>1999</inceptionYear>
 
+  <!-- Maven Central requires a `developers` element containing at least one `developer` to with a `name` and an `email`. -->
   <developers>
+
+    <developer>
+      <id>logging-dev</id>
+      <name>Apache Logging Services Project Management Committee (PMC)</name>
+      <email>dev@logging.apache.org</email>
+      <url>https://logging.apache.org/team-list.html</url>
+      <organization>The Apache Software Foundation</organization>
+      <organizationUrl>https://www.apache.org/</organizationUrl>
+      <roles>
+        <role>PMC</role>
+      </roles>
+    </developer>
+
+    <developer>
+      <id>logging-security</id>
+      <name>Apache Logging Services Security Team</name>
+      <email>security@logging.apache.org</email>
+      <url>https://logging.apache.org/security.html</url>
+      <organization>The Apache Software Foundation</organization>
+      <organizationUrl>https://www.apache.org/</organizationUrl>
+      <roles>
+        <role>security</role>
+      </roles>
+    </developer>
 
     <developer>
       <id>ggregory</id>
@@ -56,47 +81,6 @@
         <role>PMC Member</role>
       </roles>
       <timezone>America/New_York</timezone>
-    </developer>
-
-    <developer>
-      <id>grobmeier</id>
-      <name>Christian Grobmeier</name>
-      <email>grobmeier@apache.org</email>
-      <roles>
-        <role>PMC Member</role>
-      </roles>
-      <timezone>Europe/Berlin</timezone>
-    </developer>
-
-    <developer>
-      <id>mattsicker</id>
-      <name>Matt Sicker</name>
-      <email>mattsicker@apache.org</email>
-      <organization>Apple</organization>
-      <roles>
-        <role>PMC Member</role>
-      </roles>
-      <timezone>America/Chicago</timezone>
-    </developer>
-
-    <developer>
-      <id>pkarwasz</id>
-      <name>Piotr P. Karwasz</name>
-      <email>pkarwasz@apache.org</email>
-      <roles>
-        <role>PMC Member</role>
-      </roles>
-      <timezone>Europe/Warsaw</timezone>
-    </developer>
-
-    <developer>
-      <id>vy</id>
-      <name>Volkan Yazıcı</name>
-      <email>vy@apache.org</email>
-      <roles>
-        <role>PMC Chair</role>
-      </roles>
-      <timezone>Europe/Amsterdam</timezone>
     </developer>
 
   </developers>
@@ -171,6 +155,10 @@
     <!-- The same property will be used by `maven-deploy-plugin` and `nexus-staging-maven-plugin` -->
     <maven.deploy.skip>false</maven.deploy.skip>
 
+    <!-- Disable `maven-site-plugin` globally: sites are generated with Antora (see the `antora` profile) -->
+    <maven.site.skip>true</maven.site.skip>
+    <maven.site.deploy.skip>true</maven.site.deploy.skip>
+
     <!-- JPMS and OSGi options -->
     <!-- Overrides some options in multi-release JARs -->
     <bnd-multi-release>false</bnd-multi-release>
@@ -207,37 +195,38 @@
     <vdr.url>https://logging.apache.org/cyclonedx/vdr.xml</vdr.url>
 
     <!-- dependency versions -->
-    <org.eclipse.jgit.version>7.6.0.202603022253-r</org.eclipse.jgit.version>
+    <org.eclipse.jgit.version>7.8.1.202611041320-r</org.eclipse.jgit.version>
     <!-- These are annotation with a retention of CLASS. They can be freely upgraded. -->
     <node.version>21.7.1</node.version>
     <npm.version>10.5.0</npm.version>
-    <palantir-java-format.version>2.90.0</palantir-java-format.version>
+    <palantir-java-format.version>2.103.0</palantir-java-format.version>
 
     <!-- plugin versions -->
     <asciidoctor-maven-plugin.version>3.2.0</asciidoctor-maven-plugin.version>
-    <bnd-maven-plugin.version>7.2.3</bnd-maven-plugin.version>
-    <bnd-baseline-maven-plugin.version>7.2.3</bnd-baseline-maven-plugin.version>
-    <build-helper-maven-plugin.version>3.6.1</build-helper-maven-plugin.version>
-    <cyclonedx-maven-plugin.version>2.9.1</cyclonedx-maven-plugin.version>
-    <exec-maven-plugin.version>3.4.1</exec-maven-plugin.version>
-    <exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
+    <bnd-maven-plugin.version>7.5.0</bnd-maven-plugin.version>
+    <bnd-baseline-maven-plugin.version>7.5.0</bnd-baseline-maven-plugin.version>
+    <build-helper-maven-plugin.version>3.8.0</build-helper-maven-plugin.version>
+    <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
+    <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
     <flatten-maven-plugin.version>1.7.3</flatten-maven-plugin.version>
-    <frontend-maven-plugin.version>2.0.0</frontend-maven-plugin.version>
-    <gmavenplus-plugin.version>4.3.1</gmavenplus-plugin.version>
-    <jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
+    <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
+    <gmavenplus-plugin.version>5.1.0</gmavenplus-plugin.version>
+    <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
     <log4j-changelog-maven-plugin.version>0.9.0</log4j-changelog-maven-plugin.version>
-    <maven-artifact-plugin.version>3.6.1</maven-artifact-plugin.version>
-    <restrict-imports-enforcer-rule.version>3.0.0</restrict-imports-enforcer-rule.version>
-    <spotbugs-maven-plugin.version>4.9.8.3</spotbugs-maven-plugin.version>
-    <spotless-maven-plugin.version>3.4.0</spotless-maven-plugin.version>
-    <xml-maven-plugin.version>1.2.1</xml-maven-plugin.version>
+    <maven-artifact-plugin.version>3.7.0</maven-artifact-plugin.version>
+    <restrict-imports-enforcer-rule.version>3.0.2</restrict-imports-enforcer-rule.version>
+    <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
+    <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
+    <xml-maven-plugin.version>1.4.0</xml-maven-plugin.version>
 
     <!-- plugin dependencies versions -->
-    <error-prone.version>2.49.0</error-prone.version>
+    <!-- Error Prone 2.43.0 and later require JDK 21 to run, whereas downstream projects, e.g., Log4j 2, still build with JDK 17.
+         Hence, pinning the last JDK 17-compatible version. -->
+    <error-prone.version>2.42.0</error-prone.version>
     <!-- `findsecbugs-plugin:1.13.0` contains a bug blocking Log4j compilation: https://github.com/find-sec-bugs/find-sec-bugs/pull/728
          Hence, pinning the `1.12.0` instead. -->
     <findsecbugs-plugin.version>1.14.0</findsecbugs-plugin.version>
-    <groovy.version>5.0.5</groovy.version>
+    <groovy.version>6.0.1</groovy.version>
 
     <!-- site-specific versions -->
     <!-- We use a separate property than `project.version` to refer to the most recent _published_ version of the project. -->
@@ -1306,7 +1295,7 @@
 
         <!-- Plugin versions -->
         <nexus-staging-maven-plugin.version>1.7.0</nexus-staging-maven-plugin.version>
-        <sign-maven-plugin.version>1.1.0</sign-maven-plugin.version>
+        <sign-maven-plugin.version>1.2.0</sign-maven-plugin.version>
 
       </properties>
 
@@ -1336,6 +1325,91 @@
             <configuration>
               <skip>true</skip>
             </configuration>
+          </plugin>
+
+          <!-- Nexus Staging bypasses Maven 4's deployment remapping.
+               Give it the same POM artifacts that native Maven 4 deployment publishes. -->
+          <plugin>
+            <groupId>org.codehaus.gmavenplus</groupId>
+            <artifactId>gmavenplus-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>select-consumer-pom-for-nexus-staging</id>
+                <goals>
+                  <goal>execute</goal>
+                </goals>
+                <phase>before:deploy</phase>
+                <configuration>
+                  <includeClasspath>PLUGIN_ONLY</includeClasspath>
+                  <scripts>
+                    <script><![CDATA[
+                        import org.apache.maven.artifact.handler.DefaultArtifactHandler
+                        import org.apache.maven.project.artifact.AttachedArtifact
+
+                        if (Boolean.parseBoolean(session.userProperties.getProperty('maven.deploy.skip',
+                                project.properties.getProperty('maven.deploy.skip')))) {
+                            return
+                        }
+
+                        def artifacts = new ArrayList(project.attachedArtifacts)
+                        def consumerPom = artifacts.find { it.type == 'pom' && it.classifier == 'consumer' }
+                        if (consumerPom == null) {
+                            if (project.model.modelVersion == '4.1.0') {
+                                throw new IllegalStateException('Missing consumer POM for ' + project.id)
+                            }
+                            return
+                        }
+
+                        def signature = artifacts.find { it.type == 'pom.asc' && !it.classifier }
+                        def consumerSignature = artifacts.find { it.type == 'pom.asc' && it.classifier == 'consumer' }
+                        if ((signature == null) != (consumerSignature == null)) {
+                            throw new IllegalStateException('Incomplete POM signatures for ' + project.id)
+                        }
+
+                        def consumerPomFile = consumerPom.file
+                        def remap = { type, classifier, file ->
+                            def attachment = new AttachedArtifact(project.artifact, type, classifier,
+                                    new DefaultArtifactHandler(type))
+                            attachment.file = file
+                            attachment.resolved = true
+                            attachment
+                        }
+                        def staged = artifacts.findAll { it != consumerPom && it != consumerSignature && it != signature }
+                        staged.add(remap('pom', 'build', project.file))
+                        if (signature != null) {
+                            staged.add(remap('pom.asc', 'build', signature.file))
+                            staged.add(remap('pom.asc', '', consumerSignature.file))
+                        }
+
+                        project.setContextValue('logging.nexus-staging.original', [pom: project.file, artifacts: artifacts])
+                        // The legacy MavenProject exposes its attachment list as read-only.
+                        project.setAttachedArtifacts(staged)
+                        project.setPomFile(consumerPomFile)
+                    ]]></script>
+                  </scripts>
+                </configuration>
+              </execution>
+              <execution>
+                <id>restore-build-pom-after-nexus-staging</id>
+                <goals>
+                  <goal>execute</goal>
+                </goals>
+                <phase>after:deploy</phase>
+                <configuration>
+                  <includeClasspath>PLUGIN_ONLY</includeClasspath>
+                  <scripts>
+                    <script><![CDATA[
+                        def original = project.getContextValue('logging.nexus-staging.original')
+                        if (original != null) {
+                            project.setPomFile(original.pom)
+                            project.setAttachedArtifacts(original.artifacts)
+                            project.setContextValue('logging.nexus-staging.original', null)
+                        }
+                    ]]></script>
+                  </scripts>
+                </configuration>
+              </execution>
+            </executions>
           </plugin>
 
           <!-- Using Sonatype plugin, since it reports the resultant Nexus URL -->
@@ -1426,14 +1500,6 @@
           <exists>src/site/antora</exists>
         </file>
       </activation>
-
-      <properties>
-
-        <!-- disable `maven-site-plugin`-->
-        <maven.site.skip>true</maven.site.skip>
-        <maven.site.deploy.skip>true</maven.site.deploy.skip>
-
-      </properties>
 
       <build>
         <plugins>
