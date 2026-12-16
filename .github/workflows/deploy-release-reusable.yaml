@@ -126,26 +126,20 @@ jobs:
         shell: bash
         run: |
           # update_property <property> <value> <commit-message>
-          # Updates <property> in every `pom.xml` defining it and commits if anything changed
+          # Updates <property> in every reactor module defining it and commits if anything changed
           update_property() {
-            local property="$1" value="$2" message="$3" pom poms
-            # `*` also matches `/`, so `*/pom.xml` matches at any depth:
-            # exclude `src` folders at any depth to skip test fixtures (e.g. `src/it`).
-            readarray -t poms < <(git grep -lE "^[[:space:]]*<$property>" -- 'pom.xml' '*/pom.xml' ':!src/**' ':!*/src/**')
-            [ "${#poms[@]}" -gt 0 ] || {
-              echo "Failed to find the \`$property\` Maven property!"
-              exit 1
-            }
-            for pom in "${poms[@]}"; do
-              ./mvnw -f "$pom" \
-                --non-recursive --batch-mode --errors --no-transfer-progress \
-                -Dproperty="$property" \
-                -DnewVersion="$value" \
-                -DgenerateBackupPoms=false \
-                versions:set-property
-            done
-            if [ -n "$(git status --porcelain -- "${poms[@]}")" ]; then
-              git commit -S -m "$message" -- "${poms[@]}"
+            local property="$1" value="$2" message="$3"
+            # Update the property
+            ./mvnw \
+              --batch-mode --errors --no-transfer-progress \
+              -Dproperty="$property" \
+              -DnewVersion="$value" \
+              -DgenerateBackupPoms=false \
+              versions:set-property
+            # Commit if necessary
+            git add --update
+            if ! git diff --cached --quiet; then
+              git commit -S -m "$message"
             fi
           }
           update_property revision "$PROJECT_VERSION" "Set version to \`$PROJECT_VERSION\`"
