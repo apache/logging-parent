@@ -109,6 +109,8 @@ jobs:
           distribution: zulu
           java-version: ${{ inputs.java-version }}
           cache: maven
+          # Pull requests only restore the cache, so they do not fill the repository cache quota
+          cache-read-only: ${{ startsWith(github.event_name, 'pull_request') }}
 
       # We use `install` instead of `verify`, otherwise the build website step below fails
       - name: Build
