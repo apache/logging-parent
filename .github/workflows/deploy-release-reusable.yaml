@@ -129,6 +129,12 @@ jobs:
           # Updates <property> in every reactor module defining it and commits if anything changed
           update_property() {
             local property="$1" value="$2" message="$3"
+            # `set-property` skips modules without the property:
+            # fail instead of silently inheriting the value of `logging-parent`.
+            grep -q "<$property>" pom.xml || {
+              echo "The \`$property\` Maven property must be defined in \`pom.xml\`!"
+              exit 1
+            }
             # Update the property
             ./mvnw \
               --batch-mode --errors --no-transfer-progress \
