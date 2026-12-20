@@ -30,6 +30,7 @@ on:
       nexus-url:
         description: >
           The URL of the reference Nexus repository.
+          Since only `deploy-release` creates one, the build activates the `release` profile, as `deploy-release` does.
           Exactly one of `nexus-url` and `reference-artifact-name` must be provided.
         type: string
       reference-artifact-name:
@@ -122,6 +123,10 @@ jobs:
 
           echo '::group::Determine reference repository'
           REFERENCE_REPO=""
+          # Profiles that change the artifacts must match those of the build being verified:
+          # `deploy-release` builds with `-P deploy,release`, and the `release` profile changes the artifacts,
+          # e.g. it attaches source JARs and lets dependencies activate their own `release` profiles in SBOMs.
+          MAVEN_PROFILES=()
           # Computes the URI of the local repository, if `reference-artifact-name` was given.
           if [ -n "$REFERENCE_ARTIFACT_NAME" ]; then
             TEMP_DIR="$RUNNER_TEMP"
@@ -132,12 +137,15 @@ jobs:
             # Strip the leading `/`, if present, to form a valid `file:///` URL on all platforms
             REFERENCE_REPO="file:///${TEMP_DIR#/}/reference-repository"
           elif [ -n "$NEXUS_URL" ]; then
+            # A Nexus staging repository is only created by `deploy-release`
             REFERENCE_REPO="$NEXUS_URL"
+            MAVEN_PROFILES=(-P release)
           else
             echo '::error::Either `nexus-url` or `reference-artifact-name` must be provided.'
             exit 1
           fi
           echo "Using reference repository: $REFERENCE_REPO"
+          echo "Using Maven profiles: ${MAVEN_PROFILES[*]:-<none>}"
           echo '::endgroup::'
 
           echo '::group::Purge snapshots from the local Maven repository'
@@ -157,6 +165,7 @@ jobs:
             --show-version --batch-mode --errors --no-transfer-progress \
             -DskipTests=true \
             -Dreference.repo="${REFERENCE_REPO}" \
+            "${MAVEN_PROFILES[@]}" \
             clean verify artifact:compare
 
       # Remove all snapshots from the local Maven repository before it is saved to the GitHub Actions cache,
